@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>3 mots d’anglais</title>
+<meta name="description" content="Trois mots d’anglais par jour, et un test qui insiste sur ceux que vous maîtrisez le moins.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#eef1f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111827" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-title" content="3 mots">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-apple.png">
+<style>
+:root{
+  --fond:#eef1f6; --carte:#fff; --encre:#17233d; --doux:#56627a; --trait:#d5dbe6;
+  --feutre:#ffe45c; --sur-feutre:#17233d; --bleu:#2447b5; --sur-bleu:#fff;
+  --juste:#17724a; --faux:#b3261e; --fond-juste:#dff3e8; --fond-faux:#fbe4e2;
+  --serif:Charter,"Iowan Old Style","Noto Serif",Georgia,serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root{
+  --fond:#111827; --carte:#1b2436; --encre:#e9edf6; --doux:#a3aec3; --trait:#323e56;
+  --feutre:#e8cd45; --sur-feutre:#151c2b; --bleu:#9db4ff; --sur-bleu:#111827;
+  --juste:#7fd8a8; --faux:#ff9d94; --fond-juste:#17372b; --fond-faux:#43211f;
+  color-scheme:dark;
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fond);color:var(--encre);font:1rem/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom))}
+main{max-width:620px;margin:0 auto;padding:20px 18px 24px}
+h1{font:700 1.65rem/1.2 var(--serif);margin:0;text-wrap:balance}
+h2{font:700 1.2rem/1.3 var(--serif);margin:28px 0 8px}
+p{margin:0 0 10px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--bleu);outline-offset:2px}
+.doux{color:var(--doux)} .petit{font-size:.9rem}
+[hidden]{display:none!important}
+
+nav{position:fixed;inset:auto 0 0;background:var(--carte);border-top:1px solid var(--trait);display:flex;justify-content:center;
+  padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:5}
+nav button{flex:1;max-width:155px;min-height:52px;border:0;background:none;color:var(--doux);font-size:.8rem;font-weight:600;border-radius:10px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current=page]{color:var(--encre)}
+nav span{white-space:nowrap}
+nav button[aria-current=page] span{background:linear-gradient(transparent 55%,var(--feutre) 55%);padding:0 3px}
+@media (prefers-color-scheme:dark){nav button[aria-current=page] span{background:var(--feutre);color:var(--sur-feutre);border-radius:3px}}
+
+.tete{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px}
+.fleches{display:flex;gap:6px}
+.rond{width:44px;height:44px;border-radius:50%;border:1px solid var(--trait);background:var(--carte);font-size:1.25rem;line-height:1;flex:none}
+.rond:disabled{opacity:.35;cursor:default}
+
+.fiche{background:var(--carte);border-radius:14px;padding:20px 18px;margin-bottom:16px}
+.fiche .haut{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.mot{font:700 1.75rem/1.25 var(--serif);margin:0;overflow-wrap:anywhere}
+.mot mark{background:var(--feutre);color:var(--sur-feutre);padding:.02em .22em;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.trad{font-size:1.15rem;font-weight:600;margin:10px 0 2px}
+.ipa{font-family:"Noto Sans","Segoe UI","Lucida Sans Unicode",system-ui,sans-serif}
+.fiche .sens{margin:14px 0 12px}
+.ex{margin:0 0 10px;padding:0;list-style:none}
+.ex li{padding:8px 0;border-top:1px solid var(--trait)}
+.ex [lang=en]{font-family:var(--serif);font-size:1.07rem;display:block}
+.note{margin:10px 0 0;font-size:.95rem}
+.note b{display:block}
+
+.phrase{font:1.3rem/1.75 var(--serif);margin:14px 0 18px}
+.consigne{font-size:1.3rem;font-weight:700;margin:0;line-height:1.3}
+.trou{position:relative;display:inline-flex;flex-wrap:wrap;gap:6px 12px;vertical-align:middle;max-width:100%;padding:2px 0;margin-right:3px}
+.trou .g{display:inline-flex;gap:3px}
+.c{width:var(--l,21px);height:32px;border-bottom:2px solid var(--doux);text-align:center;font:600 1.15rem/30px ui-monospace,"Roboto Mono",Consolas,monospace;font-size:min(1.15rem,calc(var(--l,21px)*1.15))}
+.c.ici{border-color:var(--bleu);background:color-mix(in srgb,var(--bleu) 16%,transparent)}
+.c.sep{border:0;width:10px}
+.c.trop{border-color:var(--faux);color:var(--faux)}
+.trou input{position:absolute;inset:0;width:100%;height:100%;opacity:0;border:0;padding:0;font-size:16px}
+.trou:focus-within{outline:2px solid var(--bleu);outline-offset:4px;border-radius:4px}
+.libre{width:min(100%,15em);font:600 1.15rem/1.4 ui-monospace,"Roboto Mono",Consolas,monospace;border:0;border-bottom:2px solid var(--bleu);background:color-mix(in srgb,var(--bleu) 10%,transparent);padding:4px 6px;border-radius:4px 4px 0 0}
+.rempli{font-weight:700;background:var(--feutre);color:var(--sur-feutre);border-radius:3px;padding:0 .2em}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.b{min-height:50px;padding:10px 20px;border-radius:12px;border:1px solid var(--trait);background:var(--carte);font-weight:600}
+.b.p{background:var(--bleu);border-color:var(--bleu);color:var(--sur-bleu);flex:1}
+.avis{border-radius:12px;padding:12px 14px;margin:0 0 14px;background:var(--fond)}
+.avis.juste{background:var(--fond-juste)} .avis.faux{background:var(--fond-faux)}
+.avis strong{display:block;font-size:1.08rem}
+.avis.juste strong{color:var(--juste)} .avis.faux strong{color:var(--faux)}
+.cor{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin-top:8px;align-items:baseline}
+.cor span:nth-child(even){font:600 1.15rem/1.5 ui-monospace,"Roboto Mono",Consolas,monospace;overflow-wrap:anywhere}
+.cor del{color:var(--faux);text-decoration-thickness:2px} .cor ins{color:var(--juste);text-decoration-thickness:2px;text-underline-offset:3px}
+
+.liste{list-style:none;margin:14px 0;padding:0;background:var(--carte);border-radius:14px;overflow:hidden}
+.liste li+li{border-top:1px solid var(--trait)}
+.liste button{width:100%;min-height:62px;border:0;background:none;text-align:left;padding:10px 14px;display:grid;grid-template-columns:2.1em 1fr 92px;gap:8px;align-items:center}
+.liste .rg{color:var(--doux);font-variant-numeric:tabular-nums}
+.liste .m{font:700 1.07rem/1.3 var(--serif);display:block;overflow-wrap:anywhere}
+.jauge{height:7px;border-radius:4px;background:var(--trait);overflow:hidden;margin-bottom:3px}
+.jauge i{display:block;height:100%;background:var(--bleu)}
+.niv{font-size:.8rem;color:var(--doux);white-space:nowrap}
+
+.regl{background:var(--carte);border-radius:14px;padding:16px;margin-bottom:14px}
+.regl h2{margin:0 0 8px}
+.regl label{display:flex;gap:12px;align-items:flex-start;padding:9px 0;min-height:44px}
+.regl input[type=radio],.regl input[type=checkbox]{width:21px;height:21px;margin:2px 0 0;accent-color:var(--bleu);flex:none}
+.regl ul{margin:0 0 10px;padding-left:20px}
+dialog{border:0;border-radius:16px;padding:0;width:min(600px,calc(100vw - 20px));max-height:88dvh;background:var(--carte);color:inherit}
+dialog::backdrop{background:rgb(10 15 28/.6)}
+dialog .fiche{margin:0}
+dialog .ferme{position:sticky;bottom:0;background:var(--carte);padding:10px 18px 16px}
+dialog .ferme .b{width:100%}
+#info{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--encre);color:var(--fond);padding:10px 16px;border-radius:10px;max-width:90vw;width:max-content;z-index:9}
+</style>
+</head>
+<body>
+<main id="vue"></main>
+<nav aria-label="Écrans">
+  <button data-v="jour"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v15H4zM4 10h16M8 3v4M16 3v4"/></svg><span>Mots du jour</span></button>
+  <button data-v="test"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/></svg><span>Test</span></button>
+  <button data-v="liste"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h7M4 12h11M4 18h16"/></svg><span>Priorités</span></button>
+  <button data-v="regl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Réglages</span></button>
+</nav>
+<dialog id="dlg" aria-label="Fiche du mot"></dialog>
+<div id="info" role="status" hidden></div>
+<script src="mots.js"></script>
+<script>
+"use strict";
+/* ---------- Données ---------- */
+const CLE = "troismots.v1", PAR_JOUR = 3, MAITRISE = 70;
+const PAR_ID = new Map(MOTS.map(m => [m.id, m]));
+const $ = s => document.querySelector(s);
+const neuf = () => ({v:1, jours:[], m:{}, der:[], regl:{tol:"second", cases:true}, sauv:null});
+const borne = (x,a,b) => Math.min(b, Math.max(a, x));
+const entier = x => Number.isFinite(x) ? Math.max(0, Math.floor(x)) : 0;
+
+// Relit un état (mémoire du téléphone ou fichier importé) en ne gardant que ce qui est valide.
+function nettoie(o){
+  if(!o || typeof o !== "object" || o.v !== 1 || !Array.isArray(o.jours) || !o.m || typeof o.m !== "object") return null;
+  const e = neuf(), vus = new Set();
+  for(const j of o.jours){
+    if(!j || !/^\d{4}-\d\d-\d\d$/.test(j.d) || !Array.isArray(j.ids)) continue;
+    const ids = j.ids.filter(i => PAR_ID.has(i) && !vus.has(i)); ids.forEach(i => vus.add(i));
+    if(ids.length) e.jours.push({d:j.d, ids});
+  }
+  for(const i of vus){
+    const s = o.m[i]; if(!s || typeof s !== "object") continue;
+    e.m[i] = {n:borne(Number(s.n)||0,0,100), ok:entier(s.ok), ko:entier(s.ko), vu:entier(s.vu),
+      p:Array.isArray(s.p) ? s.p.filter(Number.isInteger).slice(-20) : []};
+  }
+  if(Array.isArray(o.der)) e.der = o.der.filter(i => vus.has(i)).slice(-3);
+  if(o.regl){ if(["strict","second","souple"].includes(o.regl.tol)) e.regl.tol = o.regl.tol; e.regl.cases = o.regl.cases !== false; }
+  if(Number.isFinite(o.sauv)) e.sauv = o.sauv;
+  return e;
+}
+let stockageOk = true, E;
+function charge(){
+  let brut = null;
+  try{ brut = localStorage.getItem(CLE); }catch{ stockageOk = false; }
+  let e = null;
+  if(brut){
+    try{ e = nettoie(JSON.parse(brut)); }catch{}
+    if(!e) try{ localStorage.setItem(CLE + ".abime", brut); }catch{}   // on garde une copie plutôt que d'effacer
+  }
+  E = e || neuf();
+}
+function garde(){ try{ localStorage.setItem(CLE, JSON.stringify(E)); stockageOk = true; }catch{ stockageOk = false; } }
+charge();
+
+/* ---------- Jours ---------- */
+const iso = d => d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0");
+const auj = () => iso(new Date());
+const vusIds = () => E.jours.flatMap(j => j.ids);
+// 3 nouveaux mots par jour d'ouverture ; un jour sans ouvrir l'appli ne crée pas de retard.
+function nouveauJour(){
+  const d = auj(), der = E.jours.at(-1);
+  if(der && d <= der.d) return false;
+  const vus = new Set(vusIds()), ids = MOTS.filter(m => !vus.has(m.id)).slice(0, PAR_JOUR).map(m => m.id);
+  if(!ids.length) return false;
+  E.jours.push({d, ids}); garde(); return true;
+}
+
+/* ---------- Répétition intelligente ---------- */
+const st = id => E.m[id] || {n:0, ok:0, ko:0, vu:0, p:[]};
+const JOUR = 864e5;
+// Poids de tirage : élevé si le mot est mal su, faible mais jamais nul s'il est maîtrisé.
+function poids(id, t = Date.now()){
+  const s = st(id), m = s.n/100;
+  return (1-m)**2 + .05 + (s.vu ? Math.min(.04, (t-s.vu)/JOUR*.002) : 0);
+}
+// Chances de tirage : les mots maîtrisés, même très nombreux, n'étouffent pas ceux à travailler.
+function chances(ids, t){
+  const w = ids.map(i => poids(i,t)), sait = ids.map(i => st(i).n >= MAITRISE);
+  const A = w.reduce((a,x,k) => a+(sait[k]?x:0),0), B = w.reduce((a,x,k) => a+(sait[k]?0:x),0);
+  // Plus il reste de mots à travailler, plus on leur laisse de place (de 40 % à 80 % des questions).
+  const part = Math.max(.2, .6 - .025*sait.filter(x => !x).length);
+  const k = B > 0 && A > part*(A+B) ? part/(1-part)*B/A : 1;
+  return w.map((x,i) => sait[i] ? x*k : x);
+}
+function tire(ids){
+  const n = ids.length, ecart = n < 2 ? 0 : n < 6 ? 1 : n < 12 ? 2 : 3;
+  const evite = ecart ? E.der.slice(-ecart) : [], c = ids.filter(i => !evite.includes(i));
+  const w = chances(c); let r = Math.random()*w.reduce((a,b) => a+b,0);
+  for(let k=0;k<c.length;k++){ r -= w[k]; if(r < 0) return c[k]; }
+  return c.at(-1);
+}
+function choisitPhrase(id){
+  const T = PAR_ID.get(id).t.length, s = st(id);
+  let reste = [...Array(T).keys()].filter(k => !s.p.includes(k)), p = s.p;
+  if(!reste.length){ const d = p.at(-1); reste = [...Array(T).keys()].filter(k => k !== d); p = [d]; }
+  const k = reste[Math.floor(Math.random()*reste.length)];
+  E.m[id] = {...s, p:[...p, k]}; return k;
+}
+// res : "juste" (du premier coup), "presque" (second essai ou petite faute acceptée), "faux"
+function note(id, res){
+  const s = st(id), t = Date.now(), repos = !s.vu || t - s.vu > 6*36e5; let n = s.n;
+  if(res === "faux") n *= .5; else n += (100-n) * (res === "presque" ? .08 : repos ? .3 : .18);
+  E.m[id] = {...s, n:Math.round(n*10)/10, ok:s.ok+(res!=="faux"), ko:s.ko+(res==="faux"), vu:t};
+  garde();
+}
+const niveau = id => { const s = st(id); return !s.vu ? "Pas encore testé" : s.n < 35 ? "Fragile" : s.n < MAITRISE ? "En progrès" : "Maîtrisé"; };
+const priorite = () => vusIds().map((id,k) => ({id,k,s:st(id)})).sort((a,b) => a.s.n-b.s.n || b.s.ko-a.s.ko || a.k-b.k).map(x => x.id);
+
+/* ---------- Correction ---------- */
+const lettres = s => s.toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g,"");
+const mots = s => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ'’.]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+function distance(a,b){           // une inversion de deux lettres voisines compte pour une seule faute
+  const d = [...Array(a.length+1)].map((_,i) => [i,...Array(b.length).fill(0)]);
+  for(let j=1;j<=b.length;j++) d[0][j] = j;
+  for(let i=1;i<=a.length;i++) for(let j=1;j<=b.length;j++){
+    d[i][j] = Math.min(d[i-1][j]+1, d[i][j-1]+1, d[i-1][j-1]+(a[i-1]!==b[j-1]));
+    if(i>1 && j>1 && a[i-1]===b[j-2] && a[i-2]===b[j-1]) d[i][j] = Math.min(d[i][j], d[i-2][j-2]+1);
+  }
+  return d[a.length][b.length];
+}
+function juge(m, rep, cases = E.regl.cases){
+  const f = cases ? lettres : mots, r = f(rep), bon = f(m.en);
+  if(!r) return "vide";
+  if([m.en, ...(m.alt||[])].some(x => f(x) === r)) return "juste";
+  if((m.syn||[]).some(x => f(x) === r)) return "synonyme";
+  const n = lettres(m.en).length, d = distance(r, bon);
+  return n > 2 && d <= (n <= 5 ? 1 : 2) ? "petite" : "faux";
+}
+// Comparaison lettre à lettre de la réponse et du bon mot.
+function ecarts(a, b){
+  const A=[...a], B=[...b], x=A.map(c=>c.toLowerCase()), y=B.map(c=>c.toLowerCase());
+  const L=[...Array(A.length+1)].map(()=>Array(B.length+1).fill(0));
+  for(let i=A.length-1;i>=0;i--) for(let j=B.length-1;j>=0;j--) L[i][j] = x[i]===y[j] ? L[i+1][j+1]+1 : Math.max(L[i+1][j],L[i][j+1]);
+  let i=0,j=0; const ra=[], rb=[];
+  while(i<A.length||j<B.length){
+    if(i<A.length&&j<B.length&&x[i]===y[j]){ ra.push([A[i++],1]); rb.push([B[j++],1]); }
+    else if(j>=B.length||(i<A.length&&L[i+1][j]>=L[i][j+1])) ra.push([A[i++],0]);
+    else rb.push([B[j++],0]);
+  }
+  const h = (r,t) => r.map(([c,ok]) => ok ? esc(c) : `<${t}>${c===" "?"&nbsp;":esc(c)}</${t}>`).join("");
+  return [h(ra,"del"), h(rb,"ins")];
+}
+
+/* ---------- Affichage ---------- */
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fr = s => esc(s).replace(/ ([:;?!»])/g," $1").replace(/« /g,"« ");
+const pre = m => m.type.startsWith("verbe") ? "to " : "";
+const dateFr = d => new Date(d+"T12:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+let infoT;
+function info(t){ const i=$("#info"); i.textContent=t; i.hidden=false; clearTimeout(infoT); infoT=setTimeout(()=>i.hidden=true,4000); }
+
+const voixOk = "speechSynthesis" in window;
+if(voixOk) speechSynthesis.getVoices();
+function dis(t){
+  if(!voixOk) return;
+  const u = new SpeechSynthesisUtterance(t), V = speechSynthesis.getVoices();
+  const v = V.find(x => /^en[-_]GB/i.test(x.lang)) || V.find(x => /^en/i.test(x.lang));
+  if(V.length && !v) return info("Aucune voix anglaise n’est installée sur cet appareil.");
+  u.lang = "en-GB"; if(v) u.voice = v; u.rate = .9; speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+const bVoix = t => voixOk ? `<button class="rond" data-dis="${esc(t)}" aria-label="Écouter la prononciation"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg></button>` : "";
+
+const fiche = m => `<article class="fiche">
+  <div class="haut"><h2 class="mot" lang="en"><mark>${pre(m)}${esc(m.en)}</mark></h2>${bVoix(m.en)}</div>
+  <p class="trad">${fr(m.fr)}</p>
+  <p class="doux petit"><span class="ipa" lang="en">/${esc(m.ipa)}/</span> · ${esc(m.type)}</p>
+  <p class="sens">${fr(m.s)}</p>
+  <ul class="ex">${m.x.map(([a,b]) => `<li><span lang="en">${esc(a)}</span><span class="doux petit">${fr(b)}</span></li>`).join("")}</ul>
+  ${m.e ? `<p class="note"><b>D’où vient ce mot</b>${fr(m.e)}</p>` : ""}
+  ${m.m ? `<p class="note"><b>Pour le retenir</b>${fr(m.m)}</p>` : ""}
+  ${m.syn ? `<p class="note"><b>De sens proche</b><span lang="en">${m.syn.map(esc).join(", ")}</span></p>` : ""}
+</article>`;
+
+let vue = "jour", iJour = null;
+function va(v){
+  vue = v; document.querySelectorAll("nav button").forEach(b => b.dataset.v===v ? b.setAttribute("aria-current","page") : b.removeAttribute("aria-current"));
+  ({jour:vJour, test:vTest, liste:vListe, regl:vRegl})[v](); scrollTo(0,0);
+}
+const alerte = () => stockageOk ? "" : `<p class="avis faux"><strong>Progression non enregistrée</strong>Ce navigateur refuse d’enregistrer des données. Quittez la navigation privée, puis rouvrez l’appli.</p>`;
+
+function vJour(){
+  const n = E.jours.length; if(iJour === null || iJour >= n) iJour = n-1;
+  const j = E.jours[iJour], estAuj = j.d === auj(), fini = iJour === n-1 && vusIds().length >= MOTS.length && !estAuj;
+  const rappel = estAuj && vusIds().length > 20 && (!E.sauv || Date.now()-E.sauv > 30*JOUR);
+  $("#vue").innerHTML = `${alerte()}<div class="tete"><div><h1>${estAuj ? "Vos mots du jour" : "Mots précédents"}</h1>
+    <p class="doux" style="margin:2px 0 0">${dateFr(j.d)} · jour ${iJour+1}</p></div>
+    <div class="fleches"><button class="rond" id="av" aria-label="Jour précédent" ${iJour?"":"disabled"}>‹</button>
+    <button class="rond" id="ap" aria-label="Jour suivant" ${iJour<n-1?"":"disabled"}>›</button></div></div>
+    ${fini ? `<p class="avis"><strong>Vous avez découvert toute la liste.</strong>Continuez le test : il entretient vos ${MOTS.length} mots.</p>` : ""}
+    ${rappel ? `<p class="avis"><strong>Pensez à sauvegarder votre progression</strong>Un fichier suffit : ouvrez l’écran Réglages.</p>` : ""}
+    ${j.ids.map(i => fiche(PAR_ID.get(i))).join("")}
+    <div class="actions"><button class="b p" data-va="test">Commencer le test</button></div>`;
+  $("#av").onclick = () => { iJour--; vJour(); scrollTo(0,0); };
+  $("#ap").onclick = () => { iJour++; vJour(); scrollTo(0,0); };
+}
+
+/* Test */
+let Q = null, serie = {ok:0, n:0};
+function question(){
+  const id = tire(vusIds()); Q = {id, k:choisitPhrase(id), essai:1, saisie:"", fini:null};
+  E.der = [...E.der, id].slice(-3); garde(); vTest();
+}
+function cases(m, val){           // place les lettres tapées dans les cases du mot
+  const L = [...val]; let k = 0;
+  const g = m.en.split(/([ -])/).map(x => x === " " ? "" : x === "-" ? `<span class="c sep">-</span>` :
+    `<span class="g">${[...x].map(c => { if(!/[a-z]/i.test(c)) return `<span class="c sep">${esc(c)}</span>`;
+      const i = k++; return `<span class="c${i===L.length?" ici":""}">${esc(L[i]||"")}</span>`; }).join("")}</span>`).join("");
+  return g + (L.length > k ? `<span class="g">${L.slice(k).map(c => `<span class="c trop">${esc(c)}</span>`).join("")}</span>` : "");
+}
+const attrs = `autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="done" lang="en" aria-label="Mot anglais à écrire"`;
+function vTest(){
+  if(!Q) return question();
+  const m = PAR_ID.get(Q.id), [a,b] = m.t[Q.k].split("_"), F = Q.fini;
+  // La ponctuation qui suit le trou reste collée à lui.
+  const ponct = (b.match(/^[^\s\w]+/)||[""])[0], suite = b.slice(ponct.length);
+  const trou = F ? `<span class="rempli">${esc(/^\s*["“]?$/.test(a) || /[.?!]["”]? ?["“]?$/.test(a) ? m.en[0].toUpperCase()+m.en.slice(1) : m.en)}</span>`
+    : E.regl.cases ? `<span class="trou"><span id="cs" style="display:contents" aria-hidden="true">${cases(m,Q.saisie)}</span><input id="rep" ${attrs}></span>`
+    : `<input id="rep" class="libre" ${attrs}>`;
+  let avis = "";
+  if(F){
+    const [x,y] = Q.saisie ? ecarts(Q.vu, m.en) : ["",""];
+    const t = F==="juste" ? "Juste !" : F==="presque" ? (Q.souple ? "Accepté, avec une petite faute" : "Juste au second essai") : Q.saisie ? "Ce n’est pas ça" : "Voici la réponse";
+    avis = `<div class="avis ${F==="faux"?"faux":"juste"}" role="status"><strong>${t}</strong>${
+      F==="faux"||Q.souple ? `<div class="cor">${Q.saisie?`<span>Vous</span><span lang="en">${x}</span>`:""}<span>Réponse</span><span lang="en">${Q.saisie?y:esc(m.en)}</span></div>` : ""}</div>`;
+  } else if(Q.msg) avis = `<div class="avis" role="status">${Q.msg}</div>`;
+  $("#vue").innerHTML = `${alerte()}<div class="tete"><h1>Test</h1><p class="doux" style="margin:0">${serie.n ? `${serie.ok} juste${serie.ok>1?"s":""} sur ${serie.n}` : "Sans fin : arrêtez quand vous voulez"}</p></div>
+  <form class="fiche" id="f" autocomplete="off"><p class="consigne">${fr(m.fr)}</p><p class="doux petit" style="margin:2px 0 0">${esc(m.type)}</p>
+    <p class="phrase" lang="en">${esc(a)}<span ${E.regl.cases&&!F?"":`style="white-space:nowrap"`}>${trou}${esc(ponct)}</span>${esc(suite)}</p>
+    ${avis}
+    <div class="actions">${F ? `<button class="b" type="button" data-fiche="${m.id}">Voir la fiche</button><button class="b p" id="suiv">Mot suivant</button>`
+      : `<button class="b" type="button" id="sais">Je ne sais pas</button><button class="b p">Valider</button>`}</div></form>
+  ${F ? `<p class="doux petit">Maîtrise de ce mot : ${Math.round(st(m.id).n)} % (${niveau(m.id).toLowerCase()}).</p>` : ""}`;
+  // Les mots s'écrivent sur une ligne : on ajuste la largeur des cases à l'écran.
+  const z = $("#cs"); if(z){ const long = Math.max(...m.en.split(/[ -]/).map(x=>x.length)); z.parentElement.style.setProperty("--l", Math.min(21, Math.floor(($(".phrase").clientWidth-2)/long)-3)+"px"); }
+  const r = $("#rep");
+  if(r){
+    r.value = Q.saisie;
+    r.oninput = () => { if(E.regl.cases){ const v = r.value.normalize("NFD").replace(/[^a-zA-Z]/g,""); Q.saisie = v; $("#cs").innerHTML = cases(m,v); } else Q.saisie = r.value; };
+    r.onselect = r.onclick = r.onfocus = () => { if(E.regl.cases) r.setSelectionRange(r.value.length, r.value.length); };
+    r.focus({preventScroll:true});
+    $("#sais").onclick = () => { Q.saisie = ""; finit("faux"); };
+  } else { $("#suiv").focus({preventScroll:true}); }
+  $("#f").onsubmit = e => { e.preventDefault(); Q.fini ? question() : valide(m); };
+}
+function finit(res){ Q.fini = res; serie.n++; if(res !== "faux") serie.ok++; note(Q.id, res); vTest(); }
+// Remet les espaces du mot attendu dans une saisie faite case par case.
+function espace(m, s){ if(!E.regl.cases) return s.trim(); const L=[...s]; let o=""; for(const c of m.en){ if(!L.length) break; o += /[a-z]/i.test(c) ? L.shift() : c; } return o + L.join(""); }
+function valide(m){
+  const j = juge(m, Q.saisie); Q.msg = ""; Q.vu = espace(m, Q.saisie);
+  if(j === "vide"){ Q.msg = "Écrivez le mot dans la phrase, ou choisissez « Je ne sais pas »."; return vTest(); }
+  if(j === "juste") return finit(Q.essai > 1 ? "presque" : "juste");
+  if(j === "synonyme"){ Q.msg = `<strong>« ${esc(Q.saisie.trim())} » a un sens proche, mais ce n’est pas le mot cherché.</strong>Il commence par « ${esc(m.en[0])} ». Cet essai ne compte pas.`; Q.saisie = ""; return vTest(); }
+  if(j === "petite" && E.regl.tol === "souple"){ Q.souple = true; return finit("presque"); }
+  if(j === "petite" && E.regl.tol === "second" && Q.essai === 1){ Q.essai = 2; Q.msg = "<strong>Presque !</strong>Il y a une petite faute d’orthographe. Corrigez-la : vous avez un second essai."; return vTest(); }
+  finit("faux");
+}
+
+function vListe(){
+  const P = priorite(), sait = P.filter(i => st(i).n >= MAITRISE).length;
+  $("#vue").innerHTML = `<h1>Liste de priorité</h1><p class="doux" style="margin-top:4px">En haut, les mots que vous maîtrisez le moins : ce sont eux qui reviennent le plus souvent au test.</p>
+  <p>${P.length} mots découverts sur ${MOTS.length}, dont ${sait} maîtrisé${sait>1?"s":""}.</p>
+  <ol class="liste">${P.map((id,k) => { const m = PAR_ID.get(id), s = st(id); return `<li><button data-fiche="${id}"><span class="rg">${k+1}</span><span><span class="m" lang="en">${esc(m.en)}</span><span class="doux petit">${fr(m.fr)}</span></span>
+    <span><span class="jauge" style="display:block"><i style="width:${s.n}%"></i></span><span class="niv">${s.vu?Math.round(s.n)+" % · ":""}${s.vu?niveau(id):"Non testé"}</span></span></button></li>`; }).join("")}</ol>`;
+}
+
+/* Réglages */
+let invite = null;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); invite = e; if(vue==="regl") vRegl(); });
+addEventListener("appinstalled", () => { invite = null; if(vue==="regl") vRegl(); });
+const installee = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+function vRegl(){
+  const tol = [["second","Second essai","Une petite faute donne un second essai, qui rapporte moins de points."],["strict","Stricte","La moindre faute compte comme une erreur."],["souple","Souple","Une petite faute (une ou deux lettres) est acceptée et signalée."]];
+  $("#vue").innerHTML = `<h1 style="margin-bottom:16px">Réglages</h1>
+  <section class="regl"><h2>Sauvegarde</h2><p>Votre progression est enregistrée uniquement sur cet appareil. ${E.sauv ? "Dernière sauvegarde : "+new Date(E.sauv).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})+"." : "Vous n’avez pas encore fait de sauvegarde."}</p>
+    <div class="actions"><button class="b p" id="exp">Sauvegarder</button><button class="b" id="imp">Restaurer</button></div><input type="file" id="fic" accept=".json,application/json" hidden></section>
+  <section class="regl"><h2>Correction</h2><p class="doux petit">Les majuscules ne comptent jamais.</p>${tol.map(([v,t,d]) => `<label><input type="radio" name="tol" value="${v}" ${E.regl.tol===v?"checked":""}><span><b>${t}</b><br><span class="doux petit">${d}</span></span></label>`).join("")}
+    <label style="border-top:1px solid var(--trait);margin-top:6px;padding-top:14px"><input type="checkbox" id="cas" ${E.regl.cases?"checked":""}><span><b>Une case par lettre</b><br><span class="doux petit">Décochez pour ne plus voir la longueur du mot : c’est plus difficile.</span></span></label></section>
+  ${installee() ? "" : `<section class="regl"><h2>Installer l’appli</h2>${invite ? `<div class="actions" style="margin-bottom:12px"><button class="b p" id="ins">Installer</button></div>` : ""}
+    <ul><li><b>iPhone</b> : dans Safari, touchez Partager, puis « Sur l’écran d’accueil ».</li><li><b>Android</b> : dans Chrome, ouvrez le menu ⋮, puis « Ajouter à l’écran d’accueil ».</li><li><b>Si l’installation échoue</b> : choisissez « Créer un raccourci » au lieu d’« Installer », ou essayez avec Firefox ou Samsung Internet.</li></ul>
+    <p class="doux petit">Installez l’appli avant de commencer : chaque navigateur garde sa propre progression.</p></section>`}
+  <section class="regl"><h2>Tout effacer</h2><p>Remet l’appli au premier jour sur cet appareil.</p><button class="b" id="raz">Effacer ma progression</button></section>`;
+  document.querySelectorAll("[name=tol]").forEach(r => r.onchange = () => { E.regl.tol = r.value; garde(); });
+  $("#cas").onchange = e => { E.regl.cases = e.target.checked; if(Q && !Q.fini) Q.saisie = ""; garde(); };
+  if($("#ins")) $("#ins").onclick = async () => { const i = invite; invite = null; i.prompt(); await i.userChoice; vRegl(); };
+  $("#exp").onclick = exporte; $("#imp").onclick = () => $("#fic").click();
+  $("#fic").onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ""; if(!f) return; let o = null;
+    try{ o = nettoie(JSON.parse(await f.text())); }catch{}
+    if(!o || !o.jours.length) return info("Ce fichier n’est pas une sauvegarde de l’appli.");
+    if(!confirm(`Remplacer la progression de cet appareil par cette sauvegarde (${o.jours.length} jour${o.jours.length>1?"s":""}, ${o.jours.flatMap(j=>j.ids).length} mots) ?`)) return;
+    E = o; Q = null; iJour = null; serie = {ok:0,n:0}; garde(); nouveauJour(); vRegl(); info("Progression restaurée.");
+  };
+  $("#raz").onclick = () => { if(!confirm("Effacer définitivement toute votre progression sur cet appareil ?")) return;
+    E = neuf(); Q = null; iJour = null; serie = {ok:0,n:0}; garde(); nouveauJour(); va("jour"); info("Progression effacée."); };
+}
+async function exporte(){
+  const t = Date.now(), nom = `3-mots-sauvegarde-${auj()}.json`, txt = JSON.stringify({...E, sauv:t}, null, 1);
+  const mobile = matchMedia("(pointer:coarse)").matches;
+  try{
+    const f = new File([txt], nom, {type:"application/json"});
+    if(mobile && navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f]}); E.sauv = t; garde(); vRegl(); return; }
+  }catch(e){ if(e.name === "AbortError") return; }          // partage refusé : on passe au téléchargement
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt],{type:"application/json"})); a.download = nom; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 60000); E.sauv = t; garde(); vRegl(); info("Fichier enregistré dans vos téléchargements.");
+}
+
+/* ---------- Actions communes ---------- */
+const dlg = $("#dlg");
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if(!b){ if(e.target === dlg) dlg.close(); return; }
+  if(b.dataset.v || b.dataset.va) va(b.dataset.v || b.dataset.va);
+  else if(b.dataset.dis) dis(b.dataset.dis);
+  else if(b.dataset.fiche){ dlg.innerHTML = fiche(PAR_ID.get(b.dataset.fiche)) + `<div class="ferme"><button class="b" id="fer">Fermer</button></div>`; dlg.showModal(); dlg.scrollTop = 0; $("#fer").onclick = () => dlg.close(); }
+});
+document.addEventListener("visibilitychange", () => { if(!document.hidden && nouveauJour()){ iJour = null; if(vue !== "test") va("jour"); } });
+
+nouveauJour(); va("jour");
+if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>

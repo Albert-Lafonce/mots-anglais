@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "3 mots d’anglais par jour",
+  "short_name": "3 mots",
+  "description": "Trois mots d’anglais par jour, et un test qui insiste sur ceux que vous maîtrisez le moins.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#eef1f6",
+  "theme_color": "#17233d",
+  "icons": [
+    {"src": "icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icone-masque-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
