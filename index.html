@@ -56,7 +56,7 @@ nav button[aria-current=page] span{background:linear-gradient(transparent 55%,va
 .rond{width:44px;height:44px;border-radius:50%;border:1px solid var(--trait);background:var(--carte);font-size:1.25rem;line-height:1;flex:none}
 .rond:disabled{opacity:.35;cursor:default}
 
-.fiche{background:var(--carte);border-radius:14px;padding:20px 18px;margin-bottom:16px}
+.fiche{scroll-margin-top:14px;background:var(--carte);border-radius:14px;padding:20px 18px;margin-bottom:16px}
 .fiche .haut{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .mot{font:700 1.75rem/1.25 var(--serif);margin:0;overflow-wrap:anywhere}
 .mot mark{background:var(--feutre);color:var(--sur-feutre);padding:.02em .22em;border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
@@ -106,6 +106,10 @@ nav button[aria-current=page] span{background:linear-gradient(transparent 55%,va
 .regl label{display:flex;gap:12px;align-items:flex-start;padding:9px 0;min-height:44px}
 .regl input[type=radio],.regl input[type=checkbox]{width:21px;height:21px;margin:2px 0 0;accent-color:var(--bleu);flex:none}
 .regl ul{margin:0 0 10px;padding-left:20px}
+.cherche{width:100%;min-height:50px;font-size:1rem;padding:10px 14px;margin:0 0 18px;border:1px solid var(--doux);border-radius:12px;background:var(--carte)}
+.cherche::placeholder{color:var(--doux);opacity:1}
+.actions.col{flex-direction:column} .actions.col .b{width:100%;flex:none}
+.liste.r button{grid-template-columns:1fr auto}
 dialog{border:0;border-radius:16px;padding:0;width:min(600px,calc(100vw - 20px));max-height:88dvh;background:var(--carte);color:inherit}
 dialog::backdrop{background:rgb(10 15 28/.6)}
 dialog .fiche{margin:0}
@@ -179,6 +183,14 @@ function nouveauJour(){
   const vus = new Set(vusIds()), ids = MOTS.filter(m => !vus.has(m.id)).slice(0, PAR_JOUR).map(m => m.id);
   if(!ids.length) return false;
   E.jours.push({d, ids}); garde(); return true;
+}
+
+// Découverte anticipée : ajoute 3 mots de la suite de la liste à la journée en cours.
+const reste = () => { const v = new Set(vusIds()); return MOTS.filter(m => !v.has(m.id)); };
+function encore(){
+  const j = E.jours.at(-1), ids = reste().slice(0, PAR_JOUR).map(m => m.id);
+  if(j.d !== auj() || !ids.length) return null;
+  j.ids.push(...ids); garde(); return ids[0];
 }
 
 /* ---------- Répétition intelligente ---------- */
@@ -276,7 +288,7 @@ function dis(t){
 }
 const bVoix = t => voixOk ? `<button class="rond" data-dis="${esc(t)}" aria-label="Écouter la prononciation"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:middle" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 010 6M19 6.5a8 8 0 010 11"/></svg></button>` : "";
 
-const fiche = m => `<article class="fiche">
+const fiche = m => `<article class="fiche" data-id="${m.id}">
   <div class="haut"><h2 class="mot" lang="en"><mark>${pre(m)}${esc(m.en)}</mark></h2>${bVoix(m.en)}</div>
   <p class="trad">${fr(m.fr)}</p>
   <p class="doux petit"><span class="ipa" lang="en">/${esc(m.ipa)}/</span> · ${esc(m.type)}</p>
@@ -286,6 +298,31 @@ const fiche = m => `<article class="fiche">
   ${m.m ? `<p class="note"><b>Pour le retenir</b>${fr(m.m)}</p>` : ""}
   ${m.syn ? `<p class="note"><b>De sens proche</b><span lang="en">${m.syn.map(esc).join(", ")}</span></p>` : ""}
 </article>`;
+
+/* Recherche, en français ou en anglais, sans tenir compte des accents */
+const plie = s => s.toLowerCase().replace(/œ/g,"oe").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+const INDEX = MOTS.map(m => ({m, t:[m.en, pre(m)+m.en, ...(m.alt||[]), ...m.fr.split(/[,;]/), m.fr].map(plie)}));
+function trouve(q){
+  const c = plie(q); if(!c) return {l:[]};
+  const rang = t => t === c ? 0 : t.startsWith(c) ? 1 : (" "+t).includes(" "+c) ? 2 : c.length > 2 && t.includes(c) ? 3 : 9;
+  const l = INDEX.map(x => ({m:x.m, r:Math.min(...x.t.map(rang))})).filter(x => x.r < 9).sort((a,b) => a.r-b.r).map(x => x.m);
+  if(l.length || c.length < 4) return {l};
+  const max = c.length < 6 ? 1 : 2;       // rien d'exact : on tolère une petite faute de frappe
+  return {proche:true, l:INDEX.map(x => ({m:x.m, r:Math.min(...x.t.flatMap(t => [t, ...t.split(" ")]).map(t => distance(c,t)))})).filter(x => x.r <= max).sort((a,b) => a.r-b.r).map(x => x.m)};
+}
+const barre = `<input type="search" class="cherche" id="q" placeholder="Chercher un mot, en français ou en anglais" aria-label="Chercher un mot, en français ou en anglais" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="search"><div id="res" aria-live="polite" hidden></div>`;
+function brancheRecherche(){
+  const q = $("#q"), res = $("#res"), page = $("#page"), vus = new Set(vusIds());
+  q.oninput = () => {
+    const actif = !!plie(q.value); res.hidden = !actif; page.hidden = actif; if(!actif) return;
+    const {l, proche} = trouve(q.value);
+    const etat = m => vus.has(m.id) ? niveau(m.id) : "À découvrir";
+    res.innerHTML = !l.length ? `<p>Aucun mot de la liste ne correspond à « ${esc(q.value.trim())} ».</p>`.replace("« ","«\u00a0").replace(" »","\u00a0»")
+      : (proche ? `<p class="doux">Pas de résultat exact. Mots proches :</p>` : "") + (l.length === 1 ? fiche(l[0]) + `<p class="doux petit">${etat(l[0])}</p>`
+      : `<p class="doux petit">${l.length} résultats. Touchez un mot pour ouvrir sa fiche.</p><ul class="liste r">${l.map(m => `<li><button data-fiche="${m.id}"><span><span class="m" lang="en">${pre(m)}${esc(m.en)}</span><span class="doux petit">${fr(m.fr)}</span></span><span class="niv">${etat(m)}</span></button></li>`).join("")}</ul>`);
+  };
+  q.onkeydown = e => { if(e.key === "Enter") q.blur(); };
+}
 
 let vue = "jour", iJour = null;
 function va(v){
@@ -298,14 +335,19 @@ function vJour(){
   const n = E.jours.length; if(iJour === null || iJour >= n) iJour = n-1;
   const j = E.jours[iJour], estAuj = j.d === auj(), fini = iJour === n-1 && vusIds().length >= MOTS.length && !estAuj;
   const rappel = estAuj && vusIds().length > 20 && (!E.sauv || Date.now()-E.sauv > 30*JOUR);
-  $("#vue").innerHTML = `${alerte()}<div class="tete"><div><h1>${estAuj ? "Vos mots du jour" : "Mots précédents"}</h1>
+  const suite = estAuj ? reste().length : -1, nb = Math.min(PAR_JOUR, suite);
+  $("#vue").innerHTML = `${alerte()}${barre}<div id="page"><div class="tete"><div><h1>${estAuj ? "Vos mots du jour" : "Mots précédents"}</h1>
     <p class="doux" style="margin:2px 0 0">${dateFr(j.d)} · jour ${iJour+1}</p></div>
     <div class="fleches"><button class="rond" id="av" aria-label="Jour précédent" ${iJour?"":"disabled"}>‹</button>
     <button class="rond" id="ap" aria-label="Jour suivant" ${iJour<n-1?"":"disabled"}>›</button></div></div>
     ${fini ? `<p class="avis"><strong>Vous avez découvert toute la liste.</strong>Continuez le test : il entretient vos ${MOTS.length} mots.</p>` : ""}
     ${rappel ? `<p class="avis"><strong>Pensez à sauvegarder votre progression</strong>Un fichier suffit : ouvrez l’écran Réglages.</p>` : ""}
     ${j.ids.map(i => fiche(PAR_ID.get(i))).join("")}
-    <div class="actions"><button class="b p" data-va="test">Commencer le test</button></div>`;
+    <div class="actions col"><button class="b p" data-va="test">Commencer le test</button>
+    ${suite > 0 ? `<button class="b" id="plus">${nb > 1 ? `Découvrir ${nb} mots de plus` : "Découvrir le dernier mot"}</button>` : ""}</div>
+    ${suite === 0 ? `<p class="doux petit" style="margin-top:12px">Vous avez découvert tous les mots de la liste.</p>` : ""}</div>`;
+  brancheRecherche();
+  if($("#plus")) $("#plus").onclick = () => { const id = encore(); vJour(); if(id) document.querySelector(`[data-id="${id}"]`).scrollIntoView(); };
   $("#av").onclick = () => { iJour--; vJour(); scrollTo(0,0); };
   $("#ap").onclick = () => { iJour++; vJour(); scrollTo(0,0); };
 }
@@ -373,10 +415,11 @@ function valide(m){
 
 function vListe(){
   const P = priorite(), sait = P.filter(i => st(i).n >= MAITRISE).length;
-  $("#vue").innerHTML = `<h1>Liste de priorité</h1><p class="doux" style="margin-top:4px">En haut, les mots que vous maîtrisez le moins : ce sont eux qui reviennent le plus souvent au test.</p>
+  $("#vue").innerHTML = `${barre}<div id="page"><h1>Liste de priorité</h1><p class="doux" style="margin-top:4px">En haut, les mots que vous maîtrisez le moins : ce sont eux qui reviennent le plus souvent au test.</p>
   <p>${P.length} mots découverts sur ${MOTS.length}, dont ${sait} maîtrisé${sait>1?"s":""}.</p>
   <ol class="liste">${P.map((id,k) => { const m = PAR_ID.get(id), s = st(id); return `<li><button data-fiche="${id}"><span class="rg">${k+1}</span><span><span class="m" lang="en">${esc(m.en)}</span><span class="doux petit">${fr(m.fr)}</span></span>
-    <span><span class="jauge" style="display:block"><i style="width:${s.n}%"></i></span><span class="niv">${s.vu?Math.round(s.n)+" % · ":""}${s.vu?niveau(id):"Non testé"}</span></span></button></li>`; }).join("")}</ol>`;
+    <span><span class="jauge" style="display:block"><i style="width:${s.n}%"></i></span><span class="niv">${s.vu?Math.round(s.n)+" % · ":""}${s.vu?niveau(id):"Non testé"}</span></span></button></li>`; }).join("")}</ol></div>`;
+  brancheRecherche();
 }
 
 /* Réglages */
